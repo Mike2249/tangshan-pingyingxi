@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>唐山皮影戏 - 非遗文化体验</title>
+    <style>
+        :root {
+            --bg-dark: #1e1e1e;
+            --bg-card: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --gold: #d4af37;
+            --gold-light: #f0e68c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'SimSun', serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: transparent;
+        }
+
+        header h1 {
+            font-size: 48px;
+            color: var(--text-primary);
+            letter-spacing: 8px;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        header p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .section {
+            background: var(--bg-card);
+            border: none;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 24px;
+            color: var(--text-primary);
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: none;
+            font-weight: 500;
+            letter-spacing: 3px;
+        }
+
+        .make-container {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 20px;
+        }
+
+        .parts-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .parts-title {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin-bottom: 16px;
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+
+        .part-item {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .part-item:hover {
+            background: rgba(212, 175, 55, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .part-item img {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .part-name {
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 400;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .assembly-area {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+        }
+
+        #assemblyCanvas {
+            display: block;
+            background: #ffffff;
+            border-radius: 12px;
+            margin: 0 auto;
+            cursor: move;
+            border: none;
+        }
+
+        .reference-toggle {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 400;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .reference-toggle:hover {
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--gold);
+        }
+
+        .make-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .make-btn {
+            background: #ffffff;
+            color: #1e1e1e;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .make-btn:hover {
+            background: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        .make-btn:disabled {
+            background: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-info {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 16px;
+            font-size: 14px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            line-height: 1.6;
+        }
+
+        .learn-content {
+            color: var(--text-primary);
+        }
+
+        .learn-section-item {
+            margin-bottom: 28px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .learn-section-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .learn-section-title {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .learn-section-title::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+        }
+
+        .learn-text {
+            line-height: 2;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .step {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px 12px;
+            border-radius: 12px;
+            border: none;
+            text-align: center;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #8b7355, #d4af37);
+            color: #1e1e1e;
+            border-radius: 50%;
+            line-height: 1;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .step-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .opera-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .opera-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 12px;
+            border-left: none;
+        }
+
+        .opera-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+            background: transparent;
+            margin-top: 40px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 32px;
+                letter-spacing: 4px;
+            }
+            .make-container {
+                grid-template-columns: 1fr;
+            }
+            .process-steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .opera-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop>
+        <!-- 中国传统喜庆音乐 - 金蛇狂舞 -->
+        <source src="jinshikuangwu.mp3" type="audio/mpeg">
+    </audio>
+    <header>
+        <h1>唐山皮影戏</h1>
+        <p>TANGSHAN SHADOW PUPPETRY</p>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="section">
+                <h2 class="section-title">皮影制作体验</h2>
+                <div class="make-container">
+                    <div class="parts-panel">
+                        <h3 class="parts-title">皮影部件</h3>
+                        
+                        <div class="part-item" data-part="head">
+                            <img src="头部.png" alt="头部" />
+                            <div class="part-name">头部</div>
+                        </div>
+                        
+                        <div class="part-item" data-part="body">
+                            <img src="身体.png" alt="身体" />
+                            <div class="part-name">身体</div>
+                        </div>
+                        
+                        <div class="part-item" data-part="leftArm">
+                            <img src="左臂.png" alt="左臂" />
+                            <div class="part-name">左臂</div>
+                        </div>
+                        
+                        <div class="part-item" data-part="rightArm">
+                            <img src="右臂.png" alt="右臂" />
+                            <div class="part-name">右臂</div>
+                        </div>
+                        
+                        <div class="part-item" data-part="leftLeg">
+                            <img src="左腿.png" alt="左腿" />
+                            <div class="part-name">左腿</div>
+                        </div>
+                        
+                        <div class="part-item" data-part="rightLeg">
+                            <img src="右腿.png" alt="右腿" />
+                            <div class="part-name">右腿</div>
+                        </div>
+                    </div>
+                    
+                    <div class="assembly-area">
+                        <button class="reference-toggle" onclick="toggleReference()">显示参考图</button>
+                        <canvas id="assemblyCanvas" width="600" height="700"></canvas>
+                        
+                        <div class="make-controls">
+                            <button class="make-btn" onclick="resetAssembly()">重新开始</button>
+                            <button class="make-btn" onclick="completeAssembly()">完成制作</button>
+                            <button class="make-btn" id="animateBtn" onclick="startAnimation()" disabled>让它动</button>
+                        </div>
+                        
+                        <div class="progress-info" id="progressInfo">
+                            已添加部件：0/6 - 点击左侧部件可添加，拖动可调整位置
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">皮影知识学习</h2>
+                <div class="learn-content">
+                    <div class="learn-section-item">
+                        <h3 class="learn-section-title">历史渊源</h3>
+                        <p class="learn-text">
+                            唐山皮影戏，又称"滦州影"或"乐亭影"，发源于河北省唐山市滦县、乐亭一带。它起源于明朝万历年间，经过几百年的发展，形成了独特的艺术风格。清代是唐山皮影戏的鼎盛时期，当时皮影戏班社遍布城乡，深受民众喜爱。皮影戏不仅在民间广泛流传，还曾进入宫廷演出，受到皇室贵族的赞赏。
+                        </p>
+                    </div>
+
+                    <div class="learn-section-item">
+                        <h3 class="learn-section-title">皮影制作工艺</h3>
+                        <p class="learn-text">唐山皮影的制作是一项精细复杂的工艺，主要包括以下步骤：</p>
+                        <div class="process-steps">
+                            <div class="step">
+                                <div class="step-number">1</div>
+                                <div class="step-title">选皮</div>
+                                <p style="font-size:12px;color:#a0a0a0;">选用优质驴皮或牛皮</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">2</div>
+                                <div class="step-title">制皮</div>
+                                <p style="font-size:12px;color:#a0a0a0;">浸泡、刮制、晾干</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">3</div>
+                                <div class="step-title">描样</div>
+                                <p style="font-size:12px;color:#a0a0a0;">绘制人物造型</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">4</div>
+                                <div class="step-title">雕刻</div>
+                                <p style="font-size:12px;color:#a0a0a0;">精雕细琢出纹样</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">5</div>
+                                <div class="step-title">上色</div>
+                                <p style="font-size:12px;color:#a0a0a0;">涂染矿物颜料</p>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">6</div>
+                                <div class="step-title">组装</div>
+                                <p style="font-size:12px;color:#a0a0a0;">装订并安装操纵杆</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="learn-section-item">
+                        <h3 class="learn-section-title">经典剧目</h3>
+                        <div class="opera-list">
+                            <div class="opera-item">
+                                <div class="opera-name">《白蛇传》</div>
+                                <p style="font-size:13px;color:#a0a0a0;">讲述白娘子与许仙的凄美爱情故事，是唐山皮影戏的经典保留剧目。</p>
+                            </div>
+                            <div class="opera-item">
+                                <div class="opera-name">《西游记》</div>
+                                <p style="font-size:13px;color:#a0a0a0;">孙悟空大闹天宫、三打白骨精等故事深受观众喜爱。</p>
+                            </div>
+                            <div class="opera-item">
+                                <div class="opera-name">《杨家将》</div>
+                                <p style="font-size:13px;color:#a0a0a0;">演绎杨家将一门忠烈、保家卫国的英雄事迹。</p>
+                            </div>
+                            <div class="opera-item">
+                                <div class="opera-name">《五峰会》</div>
+                                <p style="font-size:13px;color:#a0a0a0;">唐山皮影戏的传统代表作，情节曲折动人。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="learn-section-item">
+                        <h3 class="learn-section-title">传承与保护</h3>
+                        <p class="learn-text">
+                            2006年，唐山皮影戏被列入第一批国家级非物质文化遗产名录。近年来，政府和社会各界加大了对皮影戏的保护力度，通过建立传承基地、举办展演活动、进校园等方式，让更多人了解和喜爱这门古老的艺术。许多老艺人也在积极收徒传艺，让唐山皮影戏这颗艺术明珠在新时代焕发出新的光彩。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>保护非物质文化遗产 · 传承中华优秀传统文化</p>
+    </footer>
+
+    <script>
+        let assemblyCanvas, assemblyCtx;
+        let assembledParts = [];
+        let isDraggingPart = false;
+        let draggedPart = null;
+        let dragOffset = { x: 0, y: 0 };
+        let showReference = false;
+        let referenceImage = new Image();
+        let isAnimating = false;
+        let animationId = null;
+        let animationTime = 0;
+        let bgMusic = null;
+        
+        const partImages = {
+            head: new Image(),
+            body: new Image(),
+            leftArm: new Image(),
+            rightArm: new Image(),
+            leftLeg: new Image(),
+            rightLeg: new Image()
+        };
+        
+        const partScales = {
+            head: 0.2,
+            body: 0.6,
+            leftArm: 0.25,
+            rightArm: 0.25,
+            leftLeg: 0.3,
+            rightLeg: 0.35
+        };
+
+        window.onload = function() {
+            referenceImage.src = '样例图.jpg';
+            loadPartImages();
+        };
+
+        function loadPartImages() {
+            const partItems = document.querySelectorAll('.part-item');
+            let loadedCount = 0;
+            const totalParts = partItems.length;
+            
+            partItems.forEach(item => {
+                const partType = item.dataset.part;
+                const img = item.querySelector('img');
+                partImages[partType].src = img.src;
+                partImages[partType].onload = () => {
+                    loadedCount++;
+                    if (loadedCount === totalParts) {
+                        initMake();
+                    }
+                };
+                partImages[partType].onerror = () => {
+                    loadedCount++;
+                    if (loadedCount === totalParts) {
+                        initMake();
+                    }
+                };
+            });
+        }
+
+        function initMake() {
+            assemblyCanvas = document.getElementById('assemblyCanvas');
+            assemblyCtx = assemblyCanvas.getContext('2d');
+            bgMusic = document.getElementById('bgMusic');
+            setupMakeEvents();
+            drawAssemblyArea();
+        }
+
+        function setupMakeEvents() {
+            document.querySelectorAll('.part-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    const partType = item.dataset.part;
+                    addPartToAssembly(partType);
+                });
+            });
+            
+            assemblyCanvas.addEventListener('mousedown', startDragPart);
+            assemblyCanvas.addEventListener('mousemove', dragPart);
+            assemblyCanvas.addEventListener('mouseup', stopDragPart);
+            assemblyCanvas.addEventListener('mouseleave', stopDragPart);
+            
+            assemblyCanvas.addEventListener('touchstart', handleTouchStartPart);
+            assemblyCanvas.addEventListener('touchmove', handleTouchMovePart);
+            assemblyCanvas.addEventListener('touchend', stopDragPart);
+        }
+
+        function toggleReference() {
+            showReference = !showReference;
+            const btn = document.querySelector('.reference-toggle');
+            btn.textContent = showReference ? '隐藏参考图' : '显示参考图';
+            drawAssemblyArea();
+        }
+
+        function addPartToAssembly(partType) {
+            if (assembledParts.some(p => p.type === partType)) {
+                return;
+            }
+            
+            const defaultPositions = {
+                head: { x: 300, y: 100 },
+                body: { x: 300, y: 280 },
+                leftArm: { x: 130, y: 240 },
+                rightArm: { x: 470, y: 240 },
+                leftLeg: { x: 250, y: 480 },
+                rightLeg: { x: 350, y: 480 }
+            };
+            
+            const pos = defaultPositions[partType] || { x: 300, y: 350 };
+            
+            const part = {
+                type: partType,
+                x: pos.x,
+                y: pos.y,
+                scale: partScales[partType] || 0.3
+            };
+            
+            assembledParts.push(part);
+            updateProgress();
+            drawAssemblyArea();
+        }
+
+        function startDragPart(e) {
+            const pos = getAssemblyMousePos(e);
+            
+            for (let i = assembledParts.length - 1; i >= 0; i--) {
+                const part = assembledParts[i];
+                if (isPointInPart(pos.x, pos.y, part)) {
+                    isDraggingPart = true;
+                    draggedPart = part;
+                    dragOffset.x = pos.x - part.x;
+                    dragOffset.y = pos.y - part.y;
+                    
+                    assembledParts.splice(i, 1);
+                    assembledParts.push(draggedPart);
+                    break;
+                }
+            }
+        }
+
+        function dragPart(e) {
+            if (!isDraggingPart || !draggedPart) return;
+            
+            const pos = getAssemblyMousePos(e);
+            draggedPart.x = pos.x - dragOffset.x;
+            draggedPart.y = pos.y - dragOffset.y;
+            
+            drawAssemblyArea();
+        }
+
+        function stopDragPart() {
+            isDraggingPart = false;
+            draggedPart = null;
+        }
+
+        function handleTouchStartPart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            startDragPart(mouseEvent);
+        }
+
+        function handleTouchMovePart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            dragPart(mouseEvent);
+        }
+
+        function getAssemblyMousePos(e) {
+            const rect = assemblyCanvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (assemblyCanvas.width / rect.width),
+                y: (e.clientY - rect.top) * (assemblyCanvas.height / rect.height)
+            };
+        }
+
+        function isPointInPart(x, y, part) {
+            const dx = x - part.x;
+            const dy = y - part.y;
+            const radius = 60;
+            return Math.sqrt(dx * dx + dy * dy) < radius;
+        }
+
+        function drawAssemblyArea() {
+            if (!assemblyCtx) return;
+            
+            assemblyCtx.clearRect(0, 0, assemblyCanvas.width, assemblyCanvas.height);
+            
+            drawAssemblyBackground();
+            
+            if (showReference && referenceImage.complete) {
+                assemblyCtx.save();
+                assemblyCtx.globalAlpha = 0.3;
+                assemblyCtx.drawImage(referenceImage, 50, 20, 500, 650);
+                assemblyCtx.restore();
+            }
+            
+            assembledParts.forEach(part => {
+                drawPartOnAssembly(part);
+            });
+        }
+
+        function drawAssemblyBackground() {
+            if (isAnimating) {
+                // 油布风格背景
+                // 基础米色
+                assemblyCtx.fillStyle = '#F5E6C8';
+                assemblyCtx.fillRect(0, 0, 600, 700);
+                
+                // 添加纹理
+                for (let i = 0; i < 600; i += 8) {
+                    for (let j = 0; j < 700; j += 8) {
+                        const alpha = Math.random() * 0.03 + 0.01;
+                        assemblyCtx.fillStyle = `rgba(139, 105, 20, ${alpha})`;
+                        assemblyCtx.fillRect(i, j, 4, 4);
+                    }
+                }
+                
+                // 添加渐变边框
+                const gradient = assemblyCtx.createRadialGradient(300, 350, 100, 300, 350, 400);
+                gradient.addColorStop(0, 'rgba(245, 230, 200, 0)');
+                gradient.addColorStop(0.7, 'rgba(210, 180, 130, 0.3)');
+                gradient.addColorStop(1, 'rgba(139, 90, 43, 0.6)');
+                
+                assemblyCtx.fillStyle = gradient;
+                assemblyCtx.fillRect(0, 0, 600, 700);
+            } else {
+                // 普通背景
+                assemblyCtx.fillStyle = '#ffffff';
+                assemblyCtx.fillRect(0, 0, 600, 700);
+            }
+        }
+
+        function drawPartOnAssembly(part) {
+            const img = partImages[part.type];
+            if (!img || !img.complete || img.naturalWidth === 0) return;
+            
+            assemblyCtx.save();
+            assemblyCtx.translate(part.x, part.y);
+            assemblyCtx.scale(part.scale, part.scale);
+            assemblyCtx.drawImage(img, -img.width/2, -img.height/2);
+            assemblyCtx.restore();
+        }
+
+        function updateProgress() {
+            const count = assembledParts.length;
+            const info = document.getElementById('progressInfo');
+            const animateBtn = document.getElementById('animateBtn');
+            
+            if (count === 6) {
+                info.textContent = '太棒了！皮影已组装完成！点击"让它动"看看！';
+                info.style.color = '#d4af37';
+                info.style.background = 'rgba(212,175,55,0.15)';
+                info.style.fontWeight = '500';
+                animateBtn.disabled = false;
+            } else {
+                info.textContent = `已添加部件：${count}/6 - 点击左侧部件可添加，拖动可调整位置`;
+                info.style.color = '#a0a0a0';
+                info.style.background = 'rgba(255,255,255,0.05)';
+                info.style.fontWeight = 'normal';
+                animateBtn.disabled = true;
+            }
+        }
+
+        function resetAssembly() {
+            stopAnimation();
+            assembledParts = [];
+            updateProgress();
+            drawAssemblyArea();
+        }
+
+        function completeAssembly() {
+            if (assembledParts.length < 6) {
+                alert('请先添加所有6个皮影部件！');
+                return;
+            }
+            
+            alert('恭喜你完成了皮影制作！\n\n唐山皮影戏是中国传统文化的瑰宝，\n每一个皮影都凝聚着匠人的心血。\n\n感谢你体验非遗文化传承！');
+        }
+
+        function startAnimation() {
+            if (isAnimating) {
+                stopAnimation();
+                return;
+            }
+            
+            isAnimating = true;
+            const btn = document.getElementById('animateBtn');
+            btn.textContent = '停下';
+            animationTime = 0;
+            
+            // 播放背景音乐
+            if (bgMusic) {
+                bgMusic.currentTime = 0;
+                bgMusic.play().catch(e => console.log('无法播放音乐:', e));
+            }
+            
+            // 保存原始位置
+            assembledParts.forEach(part => {
+                part.originalX = part.x;
+                part.originalY = part.y;
+            });
+            
+            animate();
+        }
+
+        function stopAnimation() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            
+            isAnimating = false;
+            const btn = document.getElementById('animateBtn');
+            btn.textContent = '让它动';
+            
+            // 暂停背景音乐
+            if (bgMusic) {
+                bgMusic.pause();
+                bgMusic.currentTime = 0;
+            }
+            
+            // 恢复原始位置
+            assembledParts.forEach(part => {
+                if (part.originalX !== undefined) {
+                    part.x = part.originalX;
+                    part.y = part.originalY;
+                }
+            });
+            
+            drawAssemblyArea();
+        }
+
+        function animate() {
+            if (!isAnimating) return;
+            
+            animationTime += 0.05;
+            
+            assembledParts.forEach((part, index) => {
+                if (part.originalX === undefined) return;
+                
+                // 根据部件类型做不同的动画
+                switch (part.type) {
+                    case 'head':
+                        // 头部轻微点头
+                        part.x = part.originalX + Math.sin(animationTime * 2) * 2;
+                        part.y = part.originalY + Math.sin(animationTime * 4) * 1;
+                        break;
+                    case 'leftArm':
+                        // 左臂摆动
+                        part.x = part.originalX + Math.sin(animationTime * 3) * 4;
+                        part.y = part.originalY + Math.cos(animationTime * 3) * 3;
+                        break;
+                    case 'rightArm':
+                        // 右臂摆动（反向）
+                        part.x = part.originalX + Math.sin(animationTime * 3 + Math.PI) * 4;
+                        part.y = part.originalY + Math.cos(animationTime * 3 + Math.PI) * 3;
+                        break;
+                    case 'leftLeg':
+                        // 左腿摆动
+                        part.x = part.originalX + Math.sin(animationTime * 2.5) * 5;
+                        part.y = part.originalY + Math.cos(animationTime * 2.5) * 3;
+                        break;
+                    case 'rightLeg':
+                        // 右腿摆动（反向）
+                        part.x = part.originalX + Math.sin(animationTime * 2.5 + Math.PI) * 5;
+                        part.y = part.originalY + Math.cos(animationTime * 2.5 + Math.PI) * 3;
+                        break;
+                    default:
+                        // 身体轻微晃动
+                        part.x = part.originalX + Math.sin(animationTime * 1.5) * 1;
+                        part.y = part.originalY + Math.cos(animationTime * 1.5) * 1;
+                }
+            });
+            
+            drawAssemblyArea();
+            animationId = requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
